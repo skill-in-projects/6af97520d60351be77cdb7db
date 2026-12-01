@@ -1,0 +1,9 @@
+{
+  "name": "7 Boom & Coupon",
+  "brief": "7 Boom & Coupon is a short driving game for phones. The player steers a car across three lanes and dodges red barriers. Every 7 seconds of survival wins a discount coupon for a store near them, and the coupons are kept in their wallet until they redeem them.",
+  "pages": [
+    {"name": "Home", "path": "/"},
+    {"name": "Play", "path": "/#/play"},
+    {"name": "Wallet", "path": "/#/wallet"}
+  ]
+}
