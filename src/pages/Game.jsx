@@ -44,7 +44,15 @@ const styles = {
   },
   topBar: { width: WIDTH, maxWidth: '100%', display: 'flex', justifyContent: 'space-between', alignItems: 'center' },
   link: { color: '#d1d5db' },
-  canvas: { width: WIDTH, maxWidth: '100%', height: 'auto', borderRadius: 16, background: '#2b3240' },
+  canvas: {
+    width: WIDTH,
+    maxWidth: '100%',
+    height: 'auto',
+    borderRadius: 16,
+    background: '#2b3240',
+    touchAction: 'none',
+    userSelect: 'none',
+  },
   controls: { display: 'flex', gap: 10, width: WIDTH, maxWidth: '100%' },
   steerBtn: {
     flex: 1,
@@ -111,6 +119,7 @@ const styles = {
 export default function Game() {
   const canvasRef = useRef(null)
   const gameRef = useRef(createGame())
+  const swipeX = useRef(null)
   const [status, setStatus] = useState('ready')
   const [seconds, setSeconds] = useState(0)
   const [wonInfo, setWonInfo] = useState(null)
@@ -128,6 +137,23 @@ export default function Game() {
     setWonInfo(null)
     setStatus('playing')
   }, [])
+
+  // Finger swipe on the road: every 30px dragged moves the car one lane.
+  const onSwipeStart = (e) => {
+    swipeX.current = e.clientX
+  }
+
+  const onSwipeMove = (e) => {
+    if (swipeX.current === null) return
+    const dx = e.clientX - swipeX.current
+    if (Math.abs(dx) < 30) return
+    steer(dx > 0 ? 1 : -1)
+    swipeX.current = e.clientX
+  }
+
+  const onSwipeEnd = () => {
+    swipeX.current = null
+  }
 
   const resume = useCallback(() => {
     gameRef.current.status = 'playing'
@@ -264,7 +290,18 @@ export default function Game() {
         <Link to="/wallet" style={styles.link}>הארנק שלי</Link>
         <strong>זמן: {seconds} שנ׳</strong>
       </div>
-      <canvas ref={canvasRef} width={WIDTH} height={HEIGHT} style={styles.canvas} aria-label="Car game road" />
+      <canvas
+        ref={canvasRef}
+        width={WIDTH}
+        height={HEIGHT}
+        style={styles.canvas}
+        aria-label="Car game road"
+        onPointerDown={onSwipeStart}
+        onPointerMove={onSwipeMove}
+        onPointerUp={onSwipeEnd}
+        onPointerLeave={onSwipeEnd}
+        onPointerCancel={onSwipeEnd}
+      />
       <div style={styles.controls}>
         <button type="button" style={styles.steerBtn} onPointerDown={() => steer(-1)}>
           ◀ שמאלה
